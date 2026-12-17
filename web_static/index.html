@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Com Analytics | PHKM 2027 Fasilkom Universitas Mercu Buana</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <div>
+          <div class="brand-title">E-COM ANALYTICS • PHKM 2027</div>
+          <div class="brand-sub">Fakultas Ilmu Komputer • Universitas Mercu Buana</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="pill-dataset">Data Riil: Des 2023 – Nov 2025</span>
+        <button id="btnDemoModal" class="btn-outline">Panduan Demo Booth</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabbar">
+    <div class="tabbar-inner">
+      <button class="tab-btn active" data-tab="overview">1. Ringkasan Eksekutif</button>
+      <button class="tab-btn" data-tab="rf">2. Risiko Pembatalan</button>
+      <button class="tab-btn" data-tab="kmeans">3. Segmentasi Transaksi</button>
+      <button class="tab-btn" data-tab="forecast">4. Prediksi Stok</button>
+      <button class="tab-btn" data-tab="audit">5. Audit &amp; Arsitektur</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: RINGKASAN EKSEKUTIF -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="hero-card">
+        <div class="hero-kicker">PAMERAN HASIL KARYA MAHASISWA (PHKM) 2027 • FAKULTAS ILMU KOMPUTER – UNIVERSITAS MERCU BUANA</div>
+        <h1>Dashboard Analitik E-Commerce Indonesia Terpadu</h1>
+        <div class="hero-theme-pill">Tema: Transformasi Digital Berbasis Kolaborasi Akademik dan Industri</div>
+        <p>Integrasi <strong>Random Forest</strong> (Mitigasi Risiko Pembatalan), <strong>K-Means Clustering</strong> (Segmentasi Profil Transaksi), dan <strong>XGBoost</strong> (Peramalan Stok Mingguan) pada 24 bulan data riil transaksi e-commerce Indonesia.</p>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card accent-dark">
+          <div class="kpi-label">Total Baris Item</div>
+          <div class="kpi-value" id="kpiRawItems">-</div>
+          <div class="kpi-meta" id="kpiOrdersMeta">-</div>
+        </div>
+        <div class="kpi-card accent-teal">
+          <div class="kpi-label">Unit Terjual Aktif</div>
+          <div class="kpi-value" id="kpiUnits">-</div>
+          <div class="kpi-meta" id="kpiActiveMeta">-</div>
+        </div>
+        <div class="kpi-card accent-red">
+          <div class="kpi-label">Rasio Pembatalan</div>
+          <div class="kpi-value" id="kpiCancelRate">-</div>
+          <div class="kpi-meta" id="kpiCancelMeta">-</div>
+        </div>
+        <div class="kpi-card accent-blue">
+          <div class="kpi-label">Lonjakan Tgl Kembar</div>
+          <div class="kpi-value" id="kpiPromoMult">-</div>
+          <div class="kpi-meta" id="kpiPromoMeta">-</div>
+        </div>
+      </div>
+
+      <div class="collab-grid">
+        <div class="collab-card collab-academic">
+          <div class="collab-kicker">KONTINUITAS RISET AKADEMIK</div>
+          <p id="collabAcademicText">Validasi metodologi anti-data leakage, pemulihan 1.980 tanggal hilang, sanitasi 32 kolom PII, serta evaluasi kuantitatif 3 model Machine Learning.</p>
+        </div>
+        <div class="collab-card collab-industry">
+          <div class="collab-kicker">DAMPAK TRANSFORMASI INDUSTRI</div>
+          <p id="collabIndustryText">Solusi pengambilan keputusan operasional ritel digital untuk menekan pembatalan, mengarahkan strategi bundling, dan mengotomasi jadwal restok mingguan.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Tren Penjualan Bulanan Non-Batal (24 Bulan)</h2>
+            <p class="muted">Desember 2023 – November 2025 setelah pemulihan tanggal Des 2024 &amp; Jul 2025</p>
+          </div>
+          <div class="toggle-group">
+            <button class="toggle-btn active" id="btnMetricQty">Unit &amp; Pesanan</button>
+            <button class="toggle-btn" id="btnMetricRev">Nilai Transaksi (Rp Jt)</button>
+          </div>
+        </div>
+        <div class="chart-wrap h-340"><canvas id="chartMonthly"></canvas></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>8 Kategori Produk Terlaris (Total Unit)</h2>
+          <p class="muted">Dominasi volume pada perlengkapan rumah tangga</p>
+          <div class="chart-wrap h-300"><canvas id="chartTop8"></canvas></div>
+        </div>
+        <div class="card">
+          <h2>Bukti Empiris Promo Tanggal Kembar (1.1–12.12)</h2>
+          <p class="muted">Perbandingan rata-rata harian hari biasa vs tanggal kembar</p>
+          <div class="chart-wrap h-300"><canvas id="chartPromo"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="module-card" data-jump="rf">
+          <div class="module-num">MODUL 01 • MITIGASI RISIKO</div>
+          <h3>Klasifikasi Risiko Pembatalan</h3>
+          <p>Random Forest (Balanced, Anti-Leakage, <strong id="modRfMetric">ROC-AUC -</strong>) untuk peringatan dini pra-kemas.</p>
+          <span class="link-go">Buka Simulator →</span>
+        </div>
+        <div class="module-card" data-jump="kmeans">
+          <div class="module-num">MODUL 02 • STRATEGI PASAR</div>
+          <h3>Segmentasi Profil Transaksi</h3>
+          <p>K-Means (K=3, <strong id="modKmMetric">Silhouette -</strong>) memetakan pembeli eceran, campuran, dan grosir.</p>
+          <span class="link-go">Buka Simulator →</span>
+        </div>
+        <div class="module-card" data-jump="forecast">
+          <div class="module-num">MODUL 03 • RANTAI PASOK</div>
+          <h3>Prediksi Penjualan Mingguan</h3>
+          <p>XGBoost panel forecasting Top-10 kategori (<strong id="modFcMetric">R² -</strong>) + kalkulator restok &amp; safety stock.</p>
+          <span class="link-go">Buka Simulator →</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MODUL 1 — RANDOM FOREST -->
+    <section id="tab-rf" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <span class="badge-owner">MODUL 01 • RANDOM FOREST (ANTI-LEAKAGE)</span>
+          <h2>Sistem Peringatan Dini Risiko Pembatalan Pesanan</h2>
+        </div>
+        <div class="mini-metrics" id="rfBenchMetrics"></div>
+      </div>
+
+      <div class="alert-info">
+        <strong>Audit Anti-Data Leakage:</strong> Kolom pasca-checkout (<code>Total Pembayaran</code>, <code>Ongkir Dibayar</code>, <code>Subsidi Ongkir</code>, dan nama kurir) bernilai 0 pada 100% pesanan batal sehingga sengaja dihapus. Simulator di bawah menjalankan <strong>10 pohon keputusan Random Forest asli</strong> langsung di peramban.
+      </div>
+
+      <div class="grid-2-asym">
+        <div class="card">
+          <h3>Simulator Pra-Checkout (Live)</h3>
+          <div class="preset-row">
+            <button class="btn-chip" data-rf-preset="safe">Preset: Aman</button>
+            <button class="btn-chip" data-rf-preset="mid">Preset: Sedang (COD)</button>
+            <button class="btn-chip" data-rf-preset="high">Preset: Risiko Tinggi</button>
+          </div>
+          <div class="form-grid">
+            <label>Total Kuantitas (unit)<input type="number" id="rfQty" min="1" max="256" value="2" /></label>
+            <label>Total Berat (gram)<input type="number" id="rfWeight" min="50" max="100000" step="100" value="1500" /></label>
+            <label>Jumlah Kategori<input type="number" id="rfCats" min="1" max="11" value="1" /></label>
+            <label>Total Diskon (IDR)<input type="number" id="rfDisc" min="0" max="500000" step="5000" value="0" /></label>
+            <label class="span-2">
+              Perkiraan Ongkos Kirim: <strong id="rfOngkirVal">Rp 18.000</strong>
+              <input type="range" id="rfOngkir" min="5000" max="120000" step="1000" value="18000" />
+            </label>
+            <label>Metode Pembayaran<select id="rfPay"></select></label>
+            <label>Tipe Pengiriman Awal<select id="rfShip"></select></label>
+            <label class="span-2">Wilayah Tujuan<select id="rfReg"></select></label>
+          </div>
+        </div>
+
+        <div class="card result-card">
+          <h3>Hasil Skor Risiko Pembatalan</h3>
+          <div class="gauge-box">
+            <div class="gauge-score" id="rfProbDisplay">0%</div>
+            <div class="gauge-bar"><div class="gauge-fill" id="rfGaugeFill"></div></div>
+            <div id="rfRiskBadge" class="risk-pill">-</div>
+          </div>
+          <div class="rec-box" id="rfRecText">-</div>
+          <div class="votes-box">
+            <div class="muted small">Hasil Suara 10 Pohon Keputusan (Live):</div>
+            <div class="tree-dots" id="rfTreeDots"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Feature Importance Random Forest (%)</h3>
+          <div class="chart-wrap h-280"><canvas id="chartRfImp"></canvas></div>
+        </div>
+        <div class="card">
+          <h3>Rasio Pembatalan Riil per Metode Pembayaran (%)</h3>
+          <div class="chart-wrap h-280"><canvas id="chartPayRate"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MODUL 2 — K-MEANS CLUSTERING -->
+    <section id="tab-kmeans" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <span class="badge-owner">MODUL 02 • K-MEANS CLUSTERING (K = 3)</span>
+          <h2>Segmentasi Profil Transaksi &amp; Keranjang Belanja</h2>
+        </div>
+        <div class="mini-metrics" id="kmBenchMetrics"></div>
+      </div>
+
+      <div class="grid-2-asym">
+        <div class="card">
+          <h3>Simulator Segmen Keranjang Belanja (Live)</h3>
+          <div class="preset-row">
+            <button class="btn-chip" data-km-preset="eceran">Eceran Ringan</button>
+            <button class="btn-chip" data-km-preset="campuran">Keranjang Campuran</button>
+            <button class="btn-chip" data-km-preset="grosir">Grosir / Nilai Tinggi</button>
+          </div>
+          <div class="form-grid">
+            <label>Jumlah Unit (Qty)<input type="number" id="kmQty" min="1" max="256" value="2" /></label>
+            <label>Total Pembayaran (IDR)<input type="number" id="kmPay" min="5000" max="3500000" step="5000" value="45000" /></label>
+            <label>Total Berat (gram)<input type="number" id="kmWeight" min="50" max="200000" step="100" value="1200" /></label>
+            <label>Jumlah Kategori<input type="number" id="kmCats" min="1" max="11" value="1" /></label>
+            <label class="span-2">Perkiraan Ongkir (IDR)<input type="number" id="kmOngkir" min="5000" max="500000" step="1000" value="14000" /></label>
+          </div>
+          <div class="cluster-result" id="kmResultBox"></div>
+        </div>
+
+        <div class="card">
+          <h3>Sebaran Sampel Transaksi Riil vs Pesanan Uji Anda</h3>
+          <p class="muted">Titik merah besar menunjukkan posisi real-time pesanan yang sedang disimulasikan</p>
+          <div class="chart-wrap h-360"><canvas id="chartKmScatter"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Kurva Elbow Method (K = 1 s.d. 10)</h3>
+          <div class="chart-wrap h-280"><canvas id="chartElbow"></canvas></div>
+        </div>
+        <div class="card">
+          <h3>Distribusi 3 Segmen Profil Transaksi</h3>
+          <div class="chart-wrap h-280"><canvas id="chartKmDonut"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: MODUL 3 — FORECASTING -->
+    <section id="tab-forecast" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <span class="badge-owner">MODUL 03 • XGBOOST PANEL FORECASTING</span>
+          <h2>Peramalan Permintaan Mingguan Top-10 Kategori</h2>
+          <p class="muted small" id="fcModelNote" style="margin:4px 0 0;"></p>
+        </div>
+        <div class="mini-metrics" id="fcBenchMetrics"></div>
+      </div>
+
+      <div class="card">
+        <div class="controls-row">
+          <label class="grow">
+            Pilih Kategori Produk:
+            <select id="fcCategory"></select>
+          </label>
+          <label>
+            Buffer Safety Stock: <strong id="fcSafetyVal">15%</strong>
+            <input type="range" id="fcSafety" min="5" max="40" step="5" value="15" />
+          </label>
+          <label class="checkbox-inline">
+            <input type="checkbox" id="fcPromoToggle" />
+            <span>Promo Tanggal Kembar (+13%)</span>
+          </label>
+        </div>
+
+        <div class="restock-banner">
+          <div>
+            <div class="kpi-label">REKOMENDASI RESTOK 4 MINGGU (DESEMBER 2025)</div>
+            <div class="restock-big" id="fcRestockTotal">-</div>
+          </div>
+          <div class="restock-detail" id="fcRestockDetail">-</div>
+        </div>
+
+        <div class="chart-wrap h-340"><canvas id="chartForecast"></canvas></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Jadwal Restok Mingguan (Proyeksi 4 Minggu)</h3>
+          <table class="data-table" id="tblForecast">
+            <thead>
+              <tr><th>Minggu</th><th>Prediksi Dasar</th><th>Setelah Promo</th><th>Target Restok</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Top 6 Fitur Pendorong Prediksi (%)</h3>
+          <div class="chart-wrap h-260"><canvas id="chartFcImp"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: AUDIT & ARSITEKTUR -->
+    <section id="tab-audit" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>4 Pilar Audit &amp; Pra-Pemrosesan Data (Standar Akademik)</h2>
+          <ul class="clean-list">
+            <li><strong>Seleksi Ketat Data Riil:</strong> Menggunakan 24 file transaksi riil e-commerce Indonesia (26.258 baris item, 20.848 pesanan).</li>
+            <li><strong>Pemulihan Tanggal Hilang:</strong> 1.980 tanggal kosong (Des 2024 &amp; Jul 2025) dipulihkan melalui kolom <code>Waktu Pengiriman Diatur</code>.</li>
+            <li><strong>Keamanan Privasi (PII):</strong> 32 kolom pribadi yang bocor pada <code>SeptemberSales2024_public.xlsx</code> langsung dihapus total.</li>
+            <li><strong>Anti-Leakage &amp; Redam Outlier:</strong> Penghapusan fitur nol-pasca-batal pada Random Forest serta transformasi <code>log1p</code> untuk transaksi grosir hingga 256 unit.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>Arsitektur Integrasi Sistem (Implementasi Industri)</h2>
+          <ol class="clean-list">
+            <li><strong>Pipeline Latih Lokal (<code>src/train_models.py</code>):</strong> Melatih Random Forest, K-Means, dan XGBoost langsung dari dataset <code>Dataset_PHKM</code>.</li>
+            <li><strong>Artefak Model (<code>models/</code> &amp; <code>data/</code>):</strong> Menghasilkan file <code>.joblib</code> &amp; <code>dashboard_data.json</code> / <code>data.js</code>.</li>
+            <li><strong>Antarmuka Ganda:</strong> Tersedia versi <strong>Python Streamlit (<code>app.py</code>)</strong> dan <strong>Web Statis (<code>web_static/</code>)</strong> siap demo pameran.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Spesifikasi 3 Modul Analitik &amp; Dampak Industri</h2>
+        <table class="data-table" id="tblModules">
+          <thead>
+            <tr><th>Modul Sistem</th><th>Algoritma Utama</th><th>Metrik Validasi</th><th>Dampak Industri</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>PAMERAN HASIL KARYA MAHASISWA (PHKM) 2027</strong> • Fakultas Ilmu Komputer – Universitas Mercu Buana</span>
+      <span>Tema: Transformasi Digital Berbasis Kolaborasi Akademik dan Industri</span>
+    </div>
+  </footer>
+
+  <!-- DEMO MODAL -->
+  <div id="demoModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Panduan Demo Booth PHKM 2027 (60 Detik)</h3>
+        <button id="btnCloseModal" class="btn-close">×</button>
+      </div>
+      <ol class="clean-list">
+        <li><strong>Ringkasan Eksekutif (15 dtk):</strong> Tunjukkan 24 bulan data riil transaksi e-commerce &amp; bukti lonjakan <strong>2,21×</strong> saat promo tanggal kembar.</li>
+        <li><strong>Modul 1 — Risiko Pembatalan (15 dtk):</strong> Klik <em>Preset: Risiko Tinggi</em> untuk menunjukkan skor peringatan dini dan suara 10 pohon Random Forest secara live.</li>
+        <li><strong>Modul 2 — Segmentasi Transaksi (15 dtk):</strong> Klik <em>Keranjang Campuran</em> atau ubah nilai pembayaran, tunjukkan titik bintang merah berpindah klaster di Scatter Plot.</li>
+        <li><strong>Modul 3 — Prediksi Stok (15 dtk):</strong> Pilih <em>Nampan / Tray</em> dan centang <em>Promo Tanggal Kembar (+13%)</em> untuk melihat rekomendasi restok otomatis.</li>
+      </ol>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
